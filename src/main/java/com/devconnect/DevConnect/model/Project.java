@@ -33,7 +33,8 @@ public class Project {
     @JoinColumn(name = "owner_id", nullable = false)
     private Developer owner;
 
-    @OneToMany(mappedBy = "project", fetch = FetchType.LAZY, cascade = CascadeType.ALL)
+    // orphanRemoval: a member removed from this list (PUT/PATCH of members) is deleted from project_members
+    @OneToMany(mappedBy = "project", fetch = FetchType.LAZY, cascade = CascadeType.ALL, orphanRemoval = true)
     private List<ProjectMember> members = new ArrayList<>();
 
     @Column(name = "created_at", nullable = false, updatable = false)
@@ -54,6 +55,51 @@ public class Project {
     }
 
     public Project() {} // No Arg Constructor required by Spring JPA
+
+    public Long getProjectId() {
+        return projectId;
+    }
+
+    public String getTitle() {
+        return title;
+    }
+
+    public void setTitle(String title) {
+        this.title = title;
+    }
+
+    public String getDescription() {
+        return description;
+    }
+
+    public void setDescription(String description) {
+        this.description = description;
+    }
+
+    public ProjectStatus getStatus() {
+        return status;
+    }
+
+    public void setStatus(ProjectStatus status) {
+        this.status = status;
+    }
+
+    public LocalDateTime getCreatedAt() {
+        return createdAt;
+    }
+
+    public LocalDateTime getUpdatedAt() {
+        return updatedAt;
+    }
+
+    /**
+     * Marks the project as modified when only its member rows changed.
+     * @PreUpdate fires only when a column of the projects table changes, and a membership change touches
+     * project_members only, so updatedAt would otherwise stay stale.
+     */
+    public void markUpdated() {
+        this.updatedAt = LocalDateTime.now();
+    }
 
     public Developer getOwner() {
         return owner;

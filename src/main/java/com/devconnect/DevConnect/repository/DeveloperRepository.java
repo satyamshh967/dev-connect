@@ -6,7 +6,6 @@ import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 import org.springframework.stereotype.Repository;
 
-import java.util.HashMap;
 import java.util.List;
 import java.util.Optional;
 
@@ -65,26 +64,41 @@ public interface DeveloperRepository extends JpaRepository<Developer, Long> {
      * not table/column names.
      *
      * This query:
-     *   - Selects distinct Developer objects
-     *   - Joins on the skills collection
+     *   - Selects distinct Developer objects (DISTINCT: a JOIN over a collection could repeat a developer)
+     *   - Joins on the skills collection (developer_skills join table)
      *   - Filters where skill name matches (case insensitive)
+     *
+     * Fix vs. starter: the starter compared LOWER(s) - the whole Skill entity - instead of s.name.
      */
     @Query("SELECT DISTINCT d FROM Developer d JOIN d.skills s" +
-            " WHERE LOWER(s) = LOWER(:skillName)")
+            " WHERE LOWER(s.name) = LOWER(:skillName)" +
+            " ORDER BY d.developerId")
     List<Developer> findDevelopersBySkill(@Param("skillName") String skill);
 
     /**
      * Derived Query : SELECT * FROM developers WHERE email = ? OR phone_number = ?
-     * @param phoneNumber
-     * @param email
-     * @return
      */
-
-
     Optional<Developer> findByEmailOrPhoneNumber(String email, String phoneNumber);
 
-    @Query(value = "SELECT COUNT FROM developers WHERE " +
-            "email = :email OR phone_number = :phoneNumber", nativeQuery = true)
-    public boolean existsByEmailOrPhoneNumber(@Param("email") String email, @Param("phoneNumber") String phoneNumber);
+    // ─── Existence checks used for duplicate (409 Conflict) rules ──────────
+    // The starter had a native "SELECT COUNT FROM ..." returning boolean, which is invalid SQL.
+    // Derived exists* queries are simpler and generate "SELECT ... LIMIT 1" style checks.
+
+    boolean existsByEmail(String email);
+
+    boolean existsByPhoneNumber(String phoneNumber);
+
+    boolean existsByLinkedInURL(String linkedInURL);
+
+    boolean existsByGithubInURL(String githubInURL);
+
+    // Same checks for updates: "is this value used by ANOTHER developer?"
+    boolean existsByEmailAndDeveloperIdNot(String email, Long developerId);
+
+    boolean existsByPhoneNumberAndDeveloperIdNot(String phoneNumber, Long developerId);
+
+    boolean existsByLinkedInURLAndDeveloperIdNot(String linkedInURL, Long developerId);
+
+    boolean existsByGithubInURLAndDeveloperIdNot(String githubInURL, Long developerId);
 
 }
