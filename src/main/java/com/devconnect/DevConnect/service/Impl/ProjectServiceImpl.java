@@ -38,8 +38,6 @@ public class ProjectServiceImpl implements ProjectService {
         this.developerRepository = developerRepository;
     }
 
-    // ─── Reads ───────────────────────────────────────────────────────
-
     @Override
     @Transactional(readOnly = true)
     public List<ProjectResponseDTO> getAllProjects() {
@@ -61,14 +59,11 @@ public class ProjectServiceImpl implements ProjectService {
     @Override
     @Transactional(readOnly = true)
     public List<ProjectResponseDTO> getProjectsByDeveloperId(Long developerId) {
-        // Unknown developer -> 404; known developer without projects -> empty list
         if (!developerRepository.existsById(developerId)) {
             throw new ResourceNotFoundException("Developer not found with id " + developerId);
         }
         return ProjectMapper.toResponseList(projectRepository.findProjectsByDeveloperId(developerId));
     }
-
-    // ─── Create ──────────────────────────────────────────────────────
 
     @Override
     @Transactional
@@ -87,13 +82,9 @@ public class ProjectServiceImpl implements ProjectService {
         project.setStatus(requestDTO.getStatus() != null ? requestDTO.getStatus() : ProjectStatus.OPEN);
         project.setOwner(owner);
         syncMembers(project, requestDTO.getMembers());
-        // projectId, createdAt, updatedAt are server-controlled
 
-        // saveAndFlush: members' joinedAt is set by @PrePersist during the flush
         return ProjectMapper.toResponse(projectRepository.saveAndFlush(project));
     }
-
-    // ─── Full update (PUT) ───────────────────────────────────────────
 
     @Override
     @Transactional
@@ -108,27 +99,23 @@ public class ProjectServiceImpl implements ProjectService {
         project.setDescription(requestDTO.getDescription().trim());
         project.setStatus(requestDTO.getStatus());
         project.setOwner(owner);
-        if (syncMembers(project, requestDTO.getMembers())) { // null -> no members (full replacement)
+        if (syncMembers(project, requestDTO.getMembers())) {
             project.markUpdated();
         }
 
         return ProjectMapper.toResponse(projectRepository.saveAndFlush(project));
     }
 
-    // ─── Partial update (PATCH) ──────────────────────────────────────
-
     @Override
     @Transactional
     public ProjectResponseDTO updateProject(Long projectId, PatchProjectRequestDTO requestDTO) {
         Project project = findProjectOrThrow(projectId);
 
-        // null (omitted or explicit null) = unchanged
         Developer owner = requestDTO.getOwnerId() != null
                 ? findDeveloperOrThrow(requestDTO.getOwnerId())
                 : project.getOwner();
         String title = requestDTO.getTitle() != null ? requestDTO.getTitle().trim() : project.getTitle();
 
-        // The duplicate rule depends on (owner, title), so re-check if either changes
         if (requestDTO.getOwnerId() != null || requestDTO.getTitle() != null) {
             checkTitleNotTaken(owner.getDeveloperId(), title, projectId);
         }
@@ -142,15 +129,13 @@ public class ProjectServiceImpl implements ProjectService {
             project.setStatus(requestDTO.getStatus());
         }
         if (requestDTO.getMembers() != null) {
-            if (syncMembers(project, requestDTO.getMembers())) { // [] removes all members
+            if (syncMembers(project, requestDTO.getMembers())) {
                 project.markUpdated();
             }
         }
 
         return ProjectMapper.toResponse(projectRepository.saveAndFlush(project));
     }
-
-    // ─── Helpers ─────────────────────────────────────────────────────
 
     private Project findProjectOrThrow(Long projectId) {
         return projectRepository.findById(projectId)
@@ -169,16 +154,6 @@ public class ProjectServiceImpl implements ProjectService {
         }
     }
 
-    /**
-     * Makes project.members match the requested list.
-     *
-     * Members are matched by developerId: existing rows are kept (only the role is updated),
-     * missing ones are removed (orphanRemoval deletes the row) and new ones are added.
-     * Keeping existing rows avoids a delete+insert of the same (project, developer) pair,
-     * which would hit the unique constraint on project_members.
-     *
-     * @return true if any member was added, removed or had its role changed
-     */
     private boolean syncMembers(Project project, List<ProjectMemberRequestDTO> requested) {
         Map<Long, MemberRole> wanted = new LinkedHashMap<>();
         if (requested != null) {
@@ -194,7 +169,6 @@ public class ProjectServiceImpl implements ProjectService {
             }
         }
 
-        // Resolve all developer IDs in one query; any unknown ID -> 404
         Map<Long, Developer> developers = developerRepository.findAllById(wanted.keySet()).stream()
                 .collect(Collectors.toMap(Developer::getDeveloperId, Function.identity()));
         List<Long> missing = wanted.keySet().stream().filter(id -> !developers.containsKey(id)).toList();
@@ -202,10 +176,8 @@ public class ProjectServiceImpl implements ProjectService {
             throw new ResourceNotFoundException("Developer(s) not found with id " + missing);
         }
 
-        // Remove members that are no longer wanted (mutate the list; never replace it, for orphanRemoval)
         boolean changed = project.getMembers().removeIf(m -> !wanted.containsKey(m.getDeveloper().getDeveloperId()));
 
-        // Update roles of members we keep
         Map<Long, ProjectMember> existing = project.getMembers().stream()
                 .collect(Collectors.toMap(m -> m.getDeveloper().getDeveloperId(), Function.identity()));
 

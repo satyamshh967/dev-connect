@@ -7,12 +7,6 @@ import com.devconnect.DevConnect.dto.developer.UpdateDeveloperRequestDTO;
 
 import java.util.List;
 
-/**
- * Developer use cases. Works with DTOs at its boundary; entities stay inside the service/repository layers.
- *
- * Failures are reported with exceptions from the exception package:
- *   ResourceNotFoundException -> 404, DuplicateResourceException -> 409.
- */
 public interface DeveloperService {
 
     /*

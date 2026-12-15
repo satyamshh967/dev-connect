@@ -7,12 +7,6 @@ import com.devconnect.DevConnect.model.Developer;
 import java.util.ArrayList;
 import java.util.List;
 
-/**
- * Converts Developer entities into response DTOs.
- *
- * Only the service layer uses this class. Request-to-entity copying lives in DeveloperServiceImpl,
- * because it has to run duplicate checks and resolve skill IDs through the repository first.
- */
 public final class DeveloperMapper {
 
     private DeveloperMapper() {

@@ -2,10 +2,6 @@ package com.devconnect.DevConnect.dto.common;
 
 import com.fasterxml.jackson.annotation.JsonPropertyOrder;
 
-/**
- * Small, bounded view of a developer used inside other responses (e.g. a project's owner),
- * instead of embedding the full Developer entity.
- */
 @JsonPropertyOrder({"id", "name", "email"})
 public class DeveloperSummaryDTO {
 
@@ -16,7 +12,6 @@ public class DeveloperSummaryDTO {
     private String email;
 
     public DeveloperSummaryDTO() {
-        // Default constructor required by Jackson
     }
 
     public DeveloperSummaryDTO(Long id, String name, String email) {

@@ -7,10 +7,6 @@ import com.devconnect.DevConnect.dto.project.UpdateProjectRequestDTO;
 
 import java.util.List;
 
-/**
- * Project use cases. Works with DTOs at its boundary.
- * ResourceNotFoundException -> 404, DuplicateResourceException -> 409, InvalidRequestException -> 400.
- */
 public interface ProjectService {
 
     List<ProjectResponseDTO> getAllProjects();

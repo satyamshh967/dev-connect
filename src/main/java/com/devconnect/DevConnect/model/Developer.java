@@ -146,10 +146,6 @@ public class Developer {
         return skills;
     }
 
-    /**
-     * Replaces the developer's skills with the given list (used by PUT/PATCH).
-     * The old version appended instead of replacing, so a full update could never remove a skill.
-     */
     public void setSkills(List<Skill> skills) {
         if (this.skills == null) {
             this.skills = new ArrayList<>();

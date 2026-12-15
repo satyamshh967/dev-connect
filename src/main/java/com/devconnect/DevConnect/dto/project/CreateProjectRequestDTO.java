@@ -5,10 +5,6 @@ import jakarta.validation.Valid;
 import jakarta.validation.constraints.*;
 import java.util.List;
 
-/**
- * Request body for POST /api/v1/projects.
- * projectId, createdAt and updatedAt are server-controlled and are not accepted.
- */
 public class CreateProjectRequestDTO {
 
     @NotBlank(message = "Title is required and must not be blank")
@@ -19,18 +15,14 @@ public class CreateProjectRequestDTO {
     @Size(max = 2000, message = "Description must not exceed 2000 characters")
     private String description;
 
-    // Optional on create: defaults to OPEN
     private ProjectStatus status;
 
-    // ID of an existing developer who owns the project
     @NotNull(message = "ownerId is required")
     private Long ownerId;
 
-    // Optional: omitted/null = no members.
     private List<@Valid ProjectMemberRequestDTO> members;
 
     public CreateProjectRequestDTO() {
-        // Default constructor required by Jackson
     }
 
     public String getTitle() {

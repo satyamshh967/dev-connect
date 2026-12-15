@@ -7,11 +7,6 @@ import com.fasterxml.jackson.annotation.JsonPropertyOrder;
 import java.time.LocalDateTime;
 import java.util.List;
 
-/**
- * Response body for a single project (also used as the element type for list responses).
- * The owner is a DeveloperSummaryDTO and members are ProjectMemberResponseDTOs,
- * so no entity graph (project -> developer -> projects -> ...) is serialized.
- */
 @JsonPropertyOrder({"id", "title", "description", "status", "owner", "members", "createdAt", "updatedAt"})
 public class ProjectResponseDTO {
 
@@ -32,7 +27,6 @@ public class ProjectResponseDTO {
     private LocalDateTime updatedAt;
 
     public ProjectResponseDTO() {
-        // Default constructor required by Jackson
     }
 
     public Long getId() {

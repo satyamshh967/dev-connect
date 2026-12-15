@@ -6,13 +6,6 @@ import com.fasterxml.jackson.annotation.JsonPropertyOrder;
 import java.time.LocalDateTime;
 import java.util.List;
 
-/**
- * Response body for a single developer (also used as the element type for list/search responses).
- *
- * Skills are returned as bounded summaries (id, name, category) instead of Skill entities,
- * so there is no recursive developer -> skill -> developers graph in the JSON.
- * Projects are NOT embedded; use GET /api/v1/projects/developers/{id} to fetch them.
- */
 @JsonPropertyOrder({"id", "name", "email", "phoneNumber", "bio", "city", "yearsOfExperience", "gitHubUrl", "linkedInUrl", "skills", "createdAt", "updatedAt"})
 public class DeveloperResponseDTO {
 
@@ -41,7 +34,6 @@ public class DeveloperResponseDTO {
     private LocalDateTime updatedAt;
 
     public DeveloperResponseDTO() {
-        // Default constructor required by Jackson
     }
 
     public Long getId() {

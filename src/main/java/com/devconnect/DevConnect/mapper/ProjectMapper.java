@@ -7,10 +7,6 @@ import com.devconnect.DevConnect.model.ProjectMember;
 
 import java.util.List;
 
-/**
- * Converts Project entities into response DTOs. The owner becomes a DeveloperSummaryDTO and
- * each ProjectMember becomes a ProjectMemberResponseDTO, so no entity graph is exposed.
- */
 public final class ProjectMapper {
 
     private ProjectMapper() {

@@ -5,9 +5,6 @@ import com.fasterxml.jackson.annotation.JsonPropertyOrder;
 
 import java.time.LocalDateTime;
 
-/**
- * Bounded view of one project member: the developer's id/name plus the membership data.
- */
 @JsonPropertyOrder({"developerId", "name", "role", "joinedAt"})
 public class ProjectMemberResponseDTO {
 
@@ -20,7 +17,6 @@ public class ProjectMemberResponseDTO {
     private LocalDateTime joinedAt;
 
     public ProjectMemberResponseDTO() {
-        // Default constructor required by Jackson
     }
 
     public ProjectMemberResponseDTO(Long developerId, String name, MemberRole role, LocalDateTime joinedAt) {

@@ -5,13 +5,6 @@ import jakarta.validation.Valid;
 import jakarta.validation.constraints.*;
 import java.util.List;
 
-/**
- * Request body for PATCH /api/v1/projects/{id} (partial update).
- *
- * Null handling: a field that is omitted OR sent as explicit null is left unchanged.
- * members: null/omitted keeps the current members, [] removes all members,
- * a non-empty list replaces the members.
- */
 public class PatchProjectRequestDTO {
 
     @Pattern(regexp = "(?s).*\\S.*", message = "Title must not be blank when provided")
@@ -24,14 +17,11 @@ public class PatchProjectRequestDTO {
 
     private ProjectStatus status;
 
-    // ID of an existing developer who owns the project
     private Long ownerId;
 
-    // null/omitted = keep current members, [] = remove all members, a list = replace members.
     private List<@Valid ProjectMemberRequestDTO> members;
 
     public PatchProjectRequestDTO() {
-        // Default constructor required by Jackson
     }
 
     public String getTitle() {

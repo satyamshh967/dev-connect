@@ -33,7 +33,6 @@ public class Project {
     @JoinColumn(name = "owner_id", nullable = false)
     private Developer owner;
 
-    // orphanRemoval: a member removed from this list (PUT/PATCH of members) is deleted from project_members
     @OneToMany(mappedBy = "project", fetch = FetchType.LAZY, cascade = CascadeType.ALL, orphanRemoval = true)
     private List<ProjectMember> members = new ArrayList<>();
 
@@ -92,11 +91,6 @@ public class Project {
         return updatedAt;
     }
 
-    /**
-     * Marks the project as modified when only its member rows changed.
-     * @PreUpdate fires only when a column of the projects table changes, and a membership change touches
-     * project_members only, so updatedAt would otherwise stay stale.
-     */
     public void markUpdated() {
         this.updatedAt = LocalDateTime.now();
     }

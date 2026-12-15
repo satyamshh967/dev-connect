@@ -64,11 +64,9 @@ public interface DeveloperRepository extends JpaRepository<Developer, Long> {
      * not table/column names.
      *
      * This query:
-     *   - Selects distinct Developer objects (DISTINCT: a JOIN over a collection could repeat a developer)
-     *   - Joins on the skills collection (developer_skills join table)
+     *   - Selects distinct Developer objects
+     *   - Joins on the skills collection
      *   - Filters where skill name matches (case insensitive)
-     *
-     * Fix vs. starter: the starter compared LOWER(s) - the whole Skill entity - instead of s.name.
      */
     @Query("SELECT DISTINCT d FROM Developer d JOIN d.skills s" +
             " WHERE LOWER(s.name) = LOWER(:skillName)" +
@@ -80,10 +78,6 @@ public interface DeveloperRepository extends JpaRepository<Developer, Long> {
      */
     Optional<Developer> findByEmailOrPhoneNumber(String email, String phoneNumber);
 
-    // ─── Existence checks used for duplicate (409 Conflict) rules ──────────
-    // The starter had a native "SELECT COUNT FROM ..." returning boolean, which is invalid SQL.
-    // Derived exists* queries are simpler and generate "SELECT ... LIMIT 1" style checks.
-
     boolean existsByEmail(String email);
 
     boolean existsByPhoneNumber(String phoneNumber);
@@ -92,7 +86,6 @@ public interface DeveloperRepository extends JpaRepository<Developer, Long> {
 
     boolean existsByGithubInURL(String githubInURL);
 
-    // Same checks for updates: "is this value used by ANOTHER developer?"
     boolean existsByEmailAndDeveloperIdNot(String email, Long developerId);
 
     boolean existsByPhoneNumberAndDeveloperIdNot(String phoneNumber, Long developerId);

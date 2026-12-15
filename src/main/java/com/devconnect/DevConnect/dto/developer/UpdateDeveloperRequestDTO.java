@@ -3,17 +3,6 @@ package com.devconnect.DevConnect.dto.developer;
 import jakarta.validation.constraints.*;
 import java.util.List;
 
-/**
- * Request body for PUT /api/v1/developers/{id} (full update / replacement).
- *
- * Every required field must be present. Optional fields (city, gitHubUrl, linkedInUrl, skillIds)
- * that are omitted or null are CLEARED, because PUT replaces the whole editable state of the developer.
- * The ID comes from the path, never from the body; createdAt is never changed.
- *
- * It is a separate class from CreateDeveloperRequestDTO because the operation has different semantics
- * (replace an existing record, uniqueness checks exclude the record itself) even though the
- * fields happen to be the same today.
- */
 public class UpdateDeveloperRequestDTO {
 
     @NotBlank(message = "Name is required and must not be blank")
@@ -32,7 +21,6 @@ public class UpdateDeveloperRequestDTO {
     @Size(max = 2000, message = "Bio must not exceed 2000 characters")
     private String bio;
 
-    // Optional
     @Size(max = 100, message = "City must not exceed 100 characters")
     private String city;
 
@@ -41,19 +29,15 @@ public class UpdateDeveloperRequestDTO {
     @DecimalMax(value = "60.0", message = "Years of experience cannot exceed 60")
     private Double yearsOfExperience;
 
-    // Optional, must be unique across developers
     @Pattern(regexp = "^$|^(https?://)?(www\\.)?github\\.com/[A-Za-z0-9-]{1,39}/?$", message = "GitHub URL must look like https://github.com/<username>")
     private String gitHubUrl;
 
-    // Optional, must be unique across developers
     @Size(max = 255, message = "LinkedIn URL must not exceed 255 characters")
     private String linkedInUrl;
 
-    // IDs of existing skills (see /api/v1/skills). Omitted or null = no skills.
     private List<Long> skillIds;
 
     public UpdateDeveloperRequestDTO() {
-        // Default constructor required by Jackson
     }
 
     public String getName() {

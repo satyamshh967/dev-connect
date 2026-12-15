@@ -2,11 +2,6 @@ package com.devconnect.DevConnect.dto.skill;
 
 import com.fasterxml.jackson.annotation.JsonPropertyOrder;
 
-/**
- * Skill as returned by the API: on its own (GET /api/v1/skills) and as the
- * summary inside DeveloperResponseDTO.skills. Both uses need exactly the same three fields,
- * so one DTO is reused.
- */
 @JsonPropertyOrder({"id", "name", "category"})
 public class SkillResponseDTO {
 
@@ -17,7 +12,6 @@ public class SkillResponseDTO {
     private String category;
 
     public SkillResponseDTO() {
-        // Default constructor required by Jackson
     }
 
     public SkillResponseDTO(Long id, String name, String category) {

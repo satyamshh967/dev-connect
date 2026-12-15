@@ -13,9 +13,6 @@ import org.springframework.web.servlet.support.ServletUriComponentsBuilder;
 import java.net.URI;
 import java.util.List;
 
-/**
- * HTTP layer for projects. Same conventions as DeveloperController.
- */
 @RestController
 @RequestMapping("/api/v1/projects")
 public class ProjectController {
@@ -26,31 +23,26 @@ public class ProjectController {
         this.projectService = projectService;
     }
 
-    // GET /api/v1/projects -> 200 (empty list when there are no projects)
     @GetMapping
     public ResponseEntity<List<ProjectResponseDTO>> getAllProjects() {
         return ResponseEntity.ok(projectService.getAllProjects());
     }
 
-    // GET /api/v1/projects/{id} -> 200 or 404
     @GetMapping("/{id}")
     public ResponseEntity<ProjectResponseDTO> getProjectById(@PathVariable Long id) {
         return ResponseEntity.ok(projectService.getProjectById(id));
     }
 
-    // GET /api/v1/projects/search?skill=Java -> 200 with projects whose owner or a member has the skill
     @GetMapping("/search")
     public ResponseEntity<List<ProjectResponseDTO>> getProjectsBySkill(@RequestParam String skill) {
         return ResponseEntity.ok(projectService.getProjectsBySkill(skill));
     }
 
-    // GET /api/v1/projects/developers/{developerId} -> 200 (projects owned or joined), 404 unknown developer
     @GetMapping("/developers/{developerId}")
     public ResponseEntity<List<ProjectResponseDTO>> getProjectsByDeveloperId(@PathVariable Long developerId) {
         return ResponseEntity.ok(projectService.getProjectsByDeveloperId(developerId));
     }
 
-    // POST /api/v1/projects -> 201 + Location, 404 unknown owner/member, 409 duplicate title for owner
     @PostMapping
     public ResponseEntity<ProjectResponseDTO> createProject(@Valid @RequestBody CreateProjectRequestDTO request) {
         ProjectResponseDTO responseDTO = projectService.createProject(request);
@@ -63,14 +55,12 @@ public class ProjectController {
         return ResponseEntity.created(location).body(responseDTO);
     }
 
-    // PUT /api/v1/projects/{id} -> 200, 404, 409
     @PutMapping("/{id}")
     public ResponseEntity<ProjectResponseDTO> replaceProject(@PathVariable Long id,
                                                              @Valid @RequestBody UpdateProjectRequestDTO request) {
         return ResponseEntity.ok(projectService.replaceProject(id, request));
     }
 
-    // PATCH /api/v1/projects/{id} -> 200, 404, 409 (omitted/null fields stay unchanged)
     @PatchMapping("/{id}")
     public ResponseEntity<ProjectResponseDTO> updateProject(@PathVariable Long id,
                                                             @Valid @RequestBody PatchProjectRequestDTO request) {

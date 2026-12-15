@@ -2,9 +2,6 @@ package com.devconnect.DevConnect.dto.skill;
 
 import jakarta.validation.constraints.*;
 
-/**
- * Request body for POST /api/v1/skills. Skill names are unique (case-insensitive).
- */
 public class CreateSkillRequestDTO {
 
     @NotBlank(message = "Skill name is required")
@@ -16,7 +13,6 @@ public class CreateSkillRequestDTO {
     private String category;
 
     public CreateSkillRequestDTO() {
-        // Default constructor required by Jackson
     }
 
     public String getName() {
